@@ -39,7 +39,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
       id: 'diag-3',
       number: 3,
       question: '¿Cuánto es √49? ¿Y ³√27? ¿Y √-9?',
-      answer: '√49 = 7 (o ±7 según criterio del libro) · ³√27 = 3 · √-9 no tiene raíz real',
+      answer: '√49 = 7 · ³√27 = 3 · √-9 no tiene raíz real (el ± solo aparece al resolver x² = 49)',
       tip: 'Aprovecha para distinguir índice par e impar con radicando negativo.',
     },
     {
@@ -100,7 +100,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-14',
           code: 'Actividad 14',
-          prompt: 'Calcula aplicando la definición (a–i):',
+          prompt: 'Calcula aplicando la definición: a) log₇ 49 · b) log₅ 125 · c) log₃ 243 · d) log₂ 32 · e) log₈ 512 · f) log₁₅ 3375 · g) log₄ 64 · h) log₃ 81 · i) log₆ 216',
           answer:
             'a) 2 · b) 3 · c) 5 · d) 5 · e) 3 · f) 3 · g) 3 · h) 4 · i) 3',
           steps: [
@@ -118,7 +118,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-15',
           code: 'Actividad 15',
-          prompt: 'Calcula logaritmos decimales y neperianos:',
+          prompt: 'Calcula: a) log 0,000001 · b) ln e³ · c) ln(1/e⁵)',
           answer: 'a) -6 · b) 3 · c) -5',
           steps: [
             { label: 'a)', expression: 'log 0,000001 = log 10⁻⁶ = -6' },
@@ -206,14 +206,13 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-17',
           code: 'Actividad 17',
-          prompt: 'Calcula aplicando propiedades:',
+          prompt: 'Calcula aplicando propiedades: a) log₅ 1 + log₅ 25 · b) log₃ 1 + log 2 - log 10 · c) log₁₂ 18 + log₁₂ 4 + log₁₂ 2 · d) log 2 + log 25 - log 5',
           answer: 'a) 2 · b) ≈ -0,699 · c) 2 · d) 1',
           steps: [
             { label: 'a)', expression: 'log₅ 1 + log₅ 25 = 0 + 2 = 2' },
             {
               label: 'b)',
               expression: 'log₃ 1 + log 2 - log 10 = 0 + log(2/10) = log 0,2 ≈ -0,699',
-              teacherNote: 'Si en la foto del libro fuera log₃ 2, sería log₃ 2 - 1 (no exacto).',
             },
             { label: 'c)', expression: 'log₁₂ 18 + log₁₂ 4 + log₁₂ 2 = log₁₂(18·4·2) = log₁₂ 144 = 2' },
             { label: 'd)', expression: 'log 2 + log 25 - log 5 = log(2·25/5) = log 10 = 1' },
@@ -222,7 +221,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-18',
           code: 'Actividad 18',
-          prompt: 'Expresa como un único logaritmo:',
+          prompt: 'Expresa como un único logaritmo: a) 3·log₂ 5 + log₂ 7 · b) log₄ 9 - 2·log₄ 5 · c) 2·log₅ 3 + log₅ 10 · d) 3·log₇ 1 + log₇ 6',
           answer: 'a) log₂ 875 · b) log₄(9/25) · c) log₅ 90 · d) log₇ 6',
           steps: [
             { label: 'a)', expression: '3·log₂ 5 + log₂ 7 = log₂(5³·7) = log₂ 875' },
@@ -270,30 +269,30 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
       rules: [
         { title: 'Definición', formula: 'ⁿ√a = b  ⇔  bⁿ = a', meaning: 'n = índice · a = radicando · b = raíz.' },
         { title: 'a > 0, n impar', formula: '1 raíz positiva', meaning: 'Ej: ³√125 = 5' },
-        { title: 'a > 0, n par', formula: '2 raíces opuestas (±)', meaning: 'Ej: ⁴√256 = ±4' },
+        { title: 'a > 0, n par', formula: 'Raíz principal positiva', meaning: 'Ej: ⁴√256 = 4. La ecuación x⁴ = 256 tiene dos soluciones: x = ±4.' },
         { title: 'a = 0', formula: '1 raíz: 0', meaning: 'Para cualquier índice n.' },
         { title: 'a < 0, n impar', formula: '1 raíz negativa', meaning: 'Ej: ³√-5 ≈ -1,71' },
         { title: 'a < 0, n par', formula: 'Sin raíz real', meaning: 'Ej: ⁴√-81 no existe en ℝ.' },
       ],
       tips: [
-        'Matiz de examen: cuando se escribe √9 como operación suele tomarse la raíz positiva (3). El ± aparece al resolver x² = 9.',
+        'El símbolo √ denota siempre la raíz principal positiva: √9 = 3 y √(x²) = |x|. El ± aparece solo al resolver ecuaciones como x² = 9.',
       ],
       teacherTips: [
-        'Aclara con el alumno qué criterio sigue su profesor/libro para √9 (solo positiva o ±).',
+        'Insiste: √9 = 3 (raíz principal). Las dos soluciones ±3 son de la ecuación x² = 9, no del símbolo √.',
       ],
       examples: [
         { expression: '³√125', result: '5', note: 'a > 0, n impar' },
-        { expression: '⁴√256', result: '±4', note: 'a > 0, n par' },
+        { expression: '⁴√256', result: '4', note: 'a > 0, n par: raíz principal positiva (x⁴ = 256 → x = ±4)' },
         { expression: '³√-5', result: '≈ -1,71', note: 'a < 0, n impar' },
-        { expression: '³√204', result: '≈ 5,89', note: 'Índice impar', teacherNote: 'Revisar foto del libro.' },
+        { expression: '³√204', result: '≈ 5,89', note: 'Índice impar' },
         { expression: '⁴√-81', result: 'No existe', note: 'a < 0, n par' },
-        { expression: '⁶√10', result: '±1,47', note: '2 raíces reales opuestas' },
+        { expression: '⁶√10', result: '≈ 1,47', note: 'Raíz principal positiva (x⁶ = 10 → x ≈ ±1,47)' },
       ],
       exercises: [
         {
           id: 'ex-24',
           code: 'Actividad 24',
-          prompt: 'Identifica índice y radicando:',
+          prompt: 'Identifica índice y radicando: a) ⁵√3 · b) √-3 · c) ³√5 · d) ³√-2',
           answer: 'a) 5 y 3 · b) 2 y -3 · c) 3 y 5 · d) 3 y -2',
           steps: [
             { label: 'a)', expression: '⁵√3 → índice 5, radicando 3' },
@@ -305,22 +304,22 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-25',
           code: 'Actividad 25',
-          prompt: 'Calcula a partir de la potencia:',
-          answer: 'a) 16 · b) 4 · c) -2 · d) ±2',
+          prompt: 'Calcula: a) ³√4096 · b) ³√64 · c) ⁵√-32 · d) ⁸√256',
+          answer: 'a) 16 · b) 4 · c) -2 · d) 2',
           steps: [
             { label: 'a)', expression: '16³ = 4096 → ³√4096 = 16' },
             { label: 'b)', expression: '4³ = 64 → ³√64 = 4' },
             { label: 'c)', expression: '(-2)⁵ = -32 → ⁵√-32 = -2' },
-            { label: 'd)', expression: '(-2)⁸ = 256 → ⁸√256 = ±2' },
+            { label: 'd)', expression: '2⁸ = 256 → ⁸√256 = 2 (raíz principal; x⁸ = 256 → x = ±2)' },
           ],
         },
         {
           id: 'ex-26',
           code: 'Actividad 26',
           prompt: 'Indica cuántas raíces reales tiene cada radical:',
-          answer: 'a) dos (±2) · b) una (-2) · c) ninguna · d) una (3)',
+          answer: 'a) raíz principal 2 (la ecuación x⁴ = 16 tiene soluciones ±2) · b) una (-2) · c) ninguna · d) una (3)',
           steps: [
-            { label: 'a)', expression: '⁴√16 → 2 raíces: ±2' },
+            { label: 'a)', expression: '⁴√16 = 2 (raíz principal); x⁴ = 16 → x = ±2' },
             { label: 'b)', expression: '³√-8 → 1 raíz: -2' },
             { label: 'c)', expression: '⁴√-100 → ninguna real' },
             { label: 'd)', expression: '⁵√243 → 1 raíz: 3' },
@@ -330,9 +329,9 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
           id: 'ex-27',
           code: 'Actividad 27',
           prompt: 'Radicales con raíces 3 y -3, ¿y con raíces 3 y -5?',
-          answer: 'Con 3 y -3: √9 y ⁴√81. Con 3 y -5: imposible.',
+          answer: 'Con soluciones 3 y -3: x² = 9 y x⁴ = 81. Con 3 y -5: imposible.',
           steps: [
-            { label: '3 y -3', expression: '√9 = ±3 y ⁴√81 = ±3' },
+            { label: '3 y -3', expression: 'x² = 9 → x = ±3 y x⁴ = 81 → x = ±3 (√9 = 3 y ⁴√81 = 3)' },
             { label: '3 y -5', expression: 'Imposible: cuando hay dos raíces reales siempre son opuestas.' },
           ],
         },
@@ -355,11 +354,11 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
       analogy:
         '«El denominador de la fracción hace de techo (índice); el numerador se queda dentro (exponente).»',
       rules: [
-        { title: 'Conversión directa', formula: 'a^(m/n) = ⁿ√(aᵐ)', meaning: 'Denominador = índice · Numerador = exponente interior.' },
+        { title: 'Conversión directa', formula: 'a^(m/n) = ⁿ√(aᵐ)', meaning: 'Denominador = índice · Numerador = exponente interior. Con índice par exige a ≥ 0; en general trabaja con a ≥ 0 salvo índice impar.' },
         { title: 'Radicales equivalentes', formula: 'ⁿ√(aᵐ) ~ ᵏⁿ√(aᵏᵐ)', meaning: 'Misma base y fracciones equivalentes (ej: 1/5 = 3/15).' },
       ],
       tips: [
-        '¡Cuidado con negativos! ³√-1 = -1, pero ⁶√((-1)²) = ⁶√1 = ±1. Fracciones equivalentes no siempre conservan el mismo número de raíces.',
+        '¡Cuidado con negativos! ³√-1 = -1, pero ⁶√((-1)²) = ⁶√1 = 1 (raíz principal). Fracciones equivalentes no siempre conservan el signo ni el dominio.',
       ],
       examples: [
         { expression: '⁵√-7 y ¹⁵√(-7)³', result: 'Equivalentes', note: 'Porque 3/15 = 1/5' },
@@ -369,7 +368,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-28',
           code: 'Actividad 28',
-          prompt: 'Expresa en forma de potencia fraccionaria:',
+          prompt: 'Expresa en forma de potencia fraccionaria: a) ³√3² · b) ⁹√(-6)⁷ · c) ⁴√3³ · d) ³√5⁻² · e) ³√7²',
           answer: 'a) 3^(2/3) · b) (-6)^(7/9) · c) 3^(3/4) · d) 5^(-2/3) · e) 7^(2/3)',
           steps: [
             { label: 'a)', expression: '³√3² = 3^(2/3)' },
@@ -382,7 +381,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-29',
           code: 'Actividad 29',
-          prompt: 'Expresa como radicales:',
+          prompt: 'Expresa como radicales y calcula si existe: a) 5^(3/2) · b) (-2)^(1/3) · c) 3^(4/7) · d) (-7)^(1/6) · e) 4^(3/4)',
           answer: 'a) 5√5 · b) ³√-2 · c) ⁷√81 · d) no real · e) 2√2',
           steps: [
             { label: 'a)', expression: '5^(3/2) = √125 = 5√5 ≈ 11,18' },
@@ -395,9 +394,8 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-30',
           code: 'Actividad 30',
-          prompt: '¿Son equivalentes estos pares?',
+          prompt: '¿Son equivalentes estos pares? a) ⁴√3⁶ y √3³ · b) ⁶√2¹⁰ y √2 · c) ⁴√5¹⁰ y √5⁴',
           answer: 'a) Sí · b) No · c) No',
-          teacherNote: 'Revisar foto del libro en el apartado c).',
           steps: [
             { label: 'a)', expression: '⁴√3⁶ y √3³ → 6/4 = 3/2 → Sí' },
             { label: 'b)', expression: '⁶√2¹⁰ y √2 → 10/6 = 5/3 ≠ 1/2 → No' },
@@ -407,13 +405,13 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-31',
           code: 'Actividad 31',
-          prompt: 'Expresa con exponentes fraccionarios (con letras):',
-          answer: 'a) x^(1/3) · b) x^(-1/3) · c) (6xy)^(1/3) · d) 4x (si x ≥ 0)',
+          prompt: 'Expresa con exponentes fraccionarios (con letras): a) ³√x · b) 1/³√x · c) ³√(6xy) · d) 4·√(x²)',
+          answer: 'a) x^(1/3) · b) x^(-1/3) (x ≠ 0) · c) (6xy)^(1/3) · d) 4|x|',
           steps: [
             { label: 'a)', expression: '³√x = x^(1/3)' },
             { label: 'b)', expression: '1/³√x = x^(-1/3)' },
             { label: 'c)', expression: '³√(6xy) = (6xy)^(1/3)' },
-            { label: 'd)', expression: '4√x² = 4·x^(2/2) = 4x (si x ≥ 0)' },
+            { label: 'd)', expression: '4·√(x²) = 4|x| (√(x²) = |x| para todo x real; si x ≥ 0, 4x)' },
           ],
         },
       ],
@@ -450,7 +448,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-32',
           code: 'Actividad 32',
-          prompt: 'Reduce a índice común:',
+          prompt: 'Reduce a índice común: a) √2 y ³√3 · b) ³√5 y ⁴√3 · c) ⁴√10 y ³√3',
           answer: 'a) ⁶√8 y ⁶√9 · b) ¹²√625 y ¹²√27 · c) ¹²√1000 y ¹²√81',
           steps: [
             { label: 'a)', expression: '√2 y ³√3 → índice 6 → ⁶√2³ = ⁶√8 y ⁶√3² = ⁶√9' },
@@ -461,14 +459,14 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-33',
           code: 'Actividad 33',
-          prompt: 'Reduce √2, ³√3 y ⁵√5 a índice común:',
+          prompt: 'Reduce a índice común: √2, ³√3 y ⁵√5',
           answer: '³⁰√2¹⁵, ³⁰√3¹⁰, ³⁰√5⁶',
           steps: [{ label: 'm.c.m.', expression: 'm.c.m.(2, 3, 5) = 30 → ³⁰√2¹⁵, ³⁰√3¹⁰, ³⁰√5⁶' }],
         },
         {
           id: 'ex-34',
           code: 'Actividad 34',
-          prompt: 'Simplifica los radicales:',
+          prompt: 'Simplifica los radicales: a) ⁴√5² · b) ¹⁰√3⁴ · c) ⁶√3³ · d) ⁶√7³',
           answer: 'a) √5 · b) ⁵√3² · c) √3 · d) √7',
           steps: [
             { label: 'a)', expression: '⁴√5² = 5^(2/4) = √5' },
@@ -480,7 +478,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-35',
           code: 'Actividad 35',
-          prompt: 'Extrae / simplifica con letras:',
+          prompt: 'Extrae / simplifica con letras (supón las letras ≥ 0): a) ⁵√a¹² · b) ⁴√b¹¹ · c) ³√c⁴⁷ · d) ⁶√d³⁵',
           answer: 'a) a²·⁵√a² · b) b²·⁴√b³ · c) c¹⁵·³√c² · d) d⁵·⁶√d⁵',
           steps: [
             { label: 'a)', expression: '⁵√a¹² → 12 ÷ 5 = 2 (resto 2) → a²·⁵√a²' },
@@ -518,17 +516,17 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
       ],
       teacherTips: [
         'Haz que recite el lema: «cociente sale, resto se queda».',
-        'Los ejercicios 37 y 39 son mecánicos: que haga 2 en voz alta y el resto de tarea.',
+        'Las actividades 36 y 38 son mecánicas: que haga 2 en voz alta y el resto de tarea.',
       ],
       examples: [
         { expression: '³√3888', result: '6 · ³√18', note: '3888 = 2⁴·3⁵ → salen 2¹·3¹ y quedan 2¹·3²' },
-        { expression: '⁴√(x⁹y⁴z³)', result: 'x²y · ⁴√(xz³)', note: 'x: 9÷4=2 r1 · y: 4÷4=1 r0 · z: 3÷4=0 r3' },
+        { expression: '⁴√(x⁹y⁴z³)', result: 'x²|y| · ⁴√(xz³)', note: 'Suponiendo x, z ≥ 0. x: 9÷4=2 r1 · y: 4÷4=1 r0 (sale |y|) · z: 3÷4=0 r3' },
       ],
       exercises: [
         {
           id: 'ex-36',
           code: 'Actividad 36',
-          prompt: 'Extrae todos los factores posibles (a–i):',
+          prompt: 'Extrae todos los factores posibles: a) √8 · b) √18 · c) √50 · d) √98 · e) √12 · f) √75 · g) ³√1000 · h) ³√40 · i) ³√320',
           answer: '2√2 · 3√2 · 5√2 · 7√2 · 2√3 · 5√3 · 10 · 2·³√5 · 4·³√5',
           steps: [
             { label: 'a)', expression: '√8 = √2³ = 2√2' },
@@ -545,7 +543,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-38',
           code: 'Actividad 38',
-          prompt: 'Números grandes (¡atento a los ceros!):',
+          prompt: 'Extrae factores (¡atento a los ceros!): a) √6300 · b) ³√3000 · c) √160000 · d) ⁴√5103',
           answer: 'a) 30√7 · b) 10·³√3 · c) 400 · d) 3·⁴√63',
           steps: [
             { label: 'a)', expression: '√6300 = √(63·100) = 10√63 = 30√7' },
@@ -557,7 +555,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-40',
           code: 'Actividad 40',
-          prompt: 'Con letras y números:',
+          prompt: 'Extrae factores con letras y números (supón x, y, z ≥ 0): a) √(x⁷y¹²z⁴) · e) √(108x⁵y⁶z⁷) · f) ³√(16x²¹y⁴z²)',
           answer: 'a) x³y⁶z²√x · e) 6x²y³z³√(3xz) · f) 2x⁷y·³√(2yz²)',
           steps: [
             { label: 'a)', expression: '√(x⁷y¹²z⁴) = x³y⁶z²√x' },
@@ -585,9 +583,9 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         '«No puedes sumar √2 con √3 igual que no sumas manzanas con peras. Primero extrae factores para descubrir si en el fondo son la misma fruta.»',
       rules: [
         { title: 'Suma y resta', formula: 'a·ⁿ√x + b·ⁿ√x = (a+b)·ⁿ√x', meaning: 'Solo radicales semejantes (mismo índice y mismo radicando).' },
-        { title: 'Producto / Cociente', formula: 'ⁿ√a · ⁿ√b = ⁿ√(a·b)', meaning: 'Si tienen distinto índice, reduce primero a índice común.' },
-        { title: 'Potencia de radical', formula: '(ⁿ√a)ᵐ = ⁿ√(aᵐ)', meaning: 'El exponente entra al radicando.' },
-        { title: 'Raíz de radical', formula: 'ᵐ√(ⁿ√a) = ᵐⁿ√a', meaning: 'Se multiplican los índices.' },
+        { title: 'Producto / Cociente', formula: 'ⁿ√a · ⁿ√b = ⁿ√(a·b)', meaning: 'Con índice par exige a, b ≥ 0 (y b > 0 al dividir). Si tienen distinto índice, reduce primero a índice común.' },
+        { title: 'Potencia de radical', formula: '(ⁿ√a)ᵐ = ⁿ√(aᵐ)', meaning: 'El exponente entra al radicando. Con índice par exige a ≥ 0.' },
+        { title: 'Raíz de radical', formula: 'ᵐ√(ⁿ√a) = ᵐⁿ√a', meaning: 'Se multiplican los índices. Si algún índice es par, exige a ≥ 0.' },
       ],
       tips: [
         'Antes de rendirte en una suma, extrae factores: 3√5 - √20 = 3√5 - 2√5 = √5.',
@@ -600,7 +598,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-41',
           code: 'Actividad 41',
-          prompt: 'Sumas y restas básicas:',
+          prompt: 'Sumas y restas básicas: a) -4√5 + 5√5 · b) 17√2 - 9√8 · c) 3√5 - √20 · d) 4√2 + 3√18',
           answer: 'a) √5 · b) -√2 · c) √5 · d) 13√2',
           steps: [
             { label: 'a)', expression: '-4√5 + 5√5 = √5' },
@@ -612,7 +610,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-42',
           code: 'Actividad 42',
-          prompt: 'Sumas con coeficientes fraccionarios:',
+          prompt: 'Sumas con coeficientes fraccionarios: a) 5√12 + 7√27 - √243 - ½√75 · b) 4√8 - 7√50 + (8/3)√18 + 4√98 · c) 12·³√16 - (3/5)·³√128 + 7·³√54',
           answer: 'a) (39/2)√3 · b) 9√2 · c) (213/5)·³√2',
           steps: [
             { label: 'a)', expression: '5√12 + 7√27 - √243 - ½√75 = 10√3 + 21√3 - 9√3 - (5/2)√3 = (39/2)√3' },
@@ -623,7 +621,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-43',
           code: 'Actividad 43',
-          prompt: 'Potencias, productos y raíces de radicales:',
+          prompt: 'Potencias, productos y raíces de radicales: a) 3^(2/3)·⁵√9 · b) (2·⁴√7)⁵ · c) ⁵√22·⁵√11 · d) ³√(3·⁴√4)',
           answer: 'a) 3·¹⁵√3 · b) 224·⁴√7 · c) ⁵√242 · d) ¹²√5184',
           steps: [
             { label: 'a)', expression: '3^(2/3)·⁵√9 = ¹⁵√(3¹⁰·3⁶) = ¹⁵√3¹⁶ = 3·¹⁵√3' },
@@ -635,7 +633,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-44',
           code: 'Actividad 44',
-          prompt: 'Productos y cocientes variados:',
+          prompt: 'Productos y cocientes variados: a) √2·√3 · b) √3·√8 · c) ³√2·⁴√3 · d) ³√3·√5 · e) ³√3 : ³√3 · f) ⁴√4 : ⁴√7 · g) ⁵√5 : √5 · h) ⁶√2 : ³√2',
           answer: 'a) √6 · b) 2√6 · c) ¹²√432 · d) ⁶√1125 · e) 1 · f) ⁴√(4/7) · g) 1/¹⁰√125 · h) 1/⁶√2',
           steps: [
             { label: 'a–d)', expression: '√2·√3 = √6 · √3·√8 = 2√6 · ³√2·⁴√3 = ¹²√432 · ³√3·√5 = ⁶√1125' },
@@ -712,10 +710,12 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
           code: 'Actividad 48',
           teacherTag: 'Cierre guiado',
           prompt: '-2√2 + √2·³√32·6·⁶√2 - (³√4·⁶√8 + (³√16 - ⁶√2)/(³√4·⁶√8))',
-          answer: 'Trabájalo por partes y verifica el valor numérico con calculadora al final.',
+          answer: '1/4 - 2√2 + 24·³√2 - (9/2)·⁶√2 ≈ 22,61',
           steps: [
-            { label: 'Estrategia', expression: 'Pasa todo a base 2 con exponentes fraccionarios' },
-            { label: 'Comprobación', expression: 'Calcula cada bloque por separado y verifica el decimal final.' },
+            { label: 'Término central', expression: '√2·³√32·6·⁶√2 = 6·2^(1/2+5/3+1/6) = 6·2^(7/3) = 24·³√2' },
+            { label: 'Paréntesis', expression: '³√4·⁶√8 = 2^(13/6) = 4·⁶√2' },
+            { label: 'Fracción', expression: '(³√16 - ⁶√2)/(³√4·⁶√8) = 2^(-5/6) - 1/4 = (⁶√2)/2 - 1/4' },
+            { label: 'Resultado', expression: '-2√2 + 24·³√2 - 4·⁶√2 - (⁶√2)/2 + 1/4 = 1/4 - 2√2 + 24·³√2 - (9/2)·⁶√2 ≈ 22,61' },
           ],
         },
       ],
@@ -757,7 +757,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
     'Papel en blanco y boli para los dos (el triángulo y esquemas quedan visibles).',
     'Calculadora científica.',
     'Esta guía en el móvil o impresa.',
-    'Las fotos de las páginas 36–44 del libro.',
+    'El libro, páginas 36–44.',
   ],
   quizQuestions: [
     {
@@ -1002,7 +1002,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
       id: 'fc-12',
       blockId: 'bloque-8',
       front: 'Jerarquía en operaciones combinadas con radicales',
-      back: '1) Potencias y raíces de radicales · 2) Multiplicaciones y divisiones · 3) Sumas y restas de semejantes.',
+      back: '1) Paréntesis · 2) Potencias y raíces de radicales · 3) Multiplicaciones y divisiones · 4) Sumas y restas de semejantes.',
     },
   ],
 };

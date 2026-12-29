@@ -9,7 +9,7 @@ interface TeacherAuthModalProps {
   onGoogleSignIn: () => Promise<void>;
 }
 
-const TEACHER_PIN = (import.meta.env.VITE_TEACHER_PIN as string | undefined)?.trim() || '2468';
+const TEACHER_PIN = (import.meta.env.VITE_TEACHER_PIN as string | undefined)?.trim() || '4337';
 const TEACHER_EMAIL = (import.meta.env.VITE_TEACHER_EMAIL as string | undefined)
   ?.trim()
   .toLowerCase();

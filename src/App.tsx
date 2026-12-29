@@ -768,7 +768,7 @@ function MainApp() {
                         <h3 className="text-base font-semibold text-slate-900 leading-snug group-hover:text-blue-700 transition-colors">
                           {block.title}
                         </h3>
-                        <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                        <p className="text-xs text-slate-600 leading-relaxed">
                           {block.summary}
                         </p>
                       </div>

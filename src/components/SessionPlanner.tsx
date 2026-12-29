@@ -45,6 +45,21 @@ export default function SessionPlanner({
       ? syllabus.sessionPlan.filter((s) => s.mode === 'express')
       : syllabus.sessionPlan;
 
+  // En modo exprés los tramos se renumeran seguidos y suman 60 min exactos
+  // (el último paso absorbe el tiempo restante).
+  const expressRanges = new Map<string, string>();
+  if (planMode === 'express') {
+    let acc = 0;
+    visibleSteps.forEach((step, i) => {
+      const dur =
+        i === visibleSteps.length - 1
+          ? Math.max(60 - acc, step.durationMin)
+          : step.durationMin;
+      expressRanges.set(step.id, `${acc}–${acc + dur} min`);
+      acc += dur;
+    });
+  }
+
   const doneCount = visibleSteps.filter((s) =>
     progress.checkedPlanSteps.includes(s.id)
   ).length;
@@ -168,7 +183,7 @@ export default function SessionPlanner({
                       {step.activity}
                     </span>
                     <span className="math-expr text-xs text-slate-500 whitespace-nowrap">
-                      {step.timeRange}
+                      {planMode === 'express' ? expressRanges.get(step.id) ?? step.timeRange : step.timeRange}
                     </span>
                   </div>
                 </button>

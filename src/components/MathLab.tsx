@@ -139,11 +139,11 @@ export default function MathLab({ initialTab = 'triangle' }: MathLabProps) {
     }
     if (signMode === 'positive' && indexParity === 'even') {
       return {
-        count: '2 raíces reales opuestas (±)',
+        count: 'Raíz principal positiva (la ecuación tiene 2 soluciones ±)',
         tone: 'sky' as const,
         label: 'Dos raíces',
-        example: '⁴√256 = ±4',
-        explanation: 'Tanto (+4)⁴ como (-4)⁴ dan 256. Recuerda el matiz de examen: al escribir √9 como operación suele tomarse solo 3.',
+        example: '⁴√256 = 4 (x⁴ = 256 → x = ±4)',
+        explanation: 'El símbolo de raíz denota la raíz principal positiva. Tanto (+4)⁴ como (-4)⁴ dan 256, por eso la ecuación x⁴ = 256 tiene dos soluciones: x = ±4.',
       };
     }
     if (signMode === 'positive' && indexParity === 'odd') {
@@ -740,8 +740,8 @@ export default function MathLab({ initialTab = 'triangle' }: MathLabProps) {
             </div>
 
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700">
-              <strong className="text-slate-900">Matiz para el examen:</strong> Cuando se escribe{' '}
-              <span className="math-expr font-semibold">√9</span> como operación numérica suele tomarse la raíz positiva (3). El símbolo{' '}
+              <strong className="text-slate-900">Regla:</strong> Cuando se escribe{' '}
+              <span className="math-expr font-semibold">√9</span> es la raíz principal positiva (3), y √(x²) = |x|. El símbolo{' '}
               <span className="math-expr font-semibold">±</span> aparece al resolver{' '}
               <span className="math-expr font-semibold">x² = 9</span>.
             </div>
@@ -751,7 +751,7 @@ export default function MathLab({ initialTab = 'triangle' }: MathLabProps) {
             <div>
               <h2 className="text-lg font-semibold text-slate-900">Combina signo e índice</h2>
               <p className="text-sm text-slate-600 mt-1">
-                Cambia las dos variables para cubrir los cinco casos de la página 39.
+                Cambia las dos variables para cubrir los cinco casos de signo e índice.
               </p>
             </div>
 
@@ -986,7 +986,7 @@ export default function MathLab({ initialTab = 'triangle' }: MathLabProps) {
 
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <ArrowRight className="h-3.5 w-3.5" />
-              <span>Contraejemplo directo de la página 37: log(10+10) ≈ 1,30 ≠ 2.</span>
+              <span>Contraejemplo directo: log(10+10) ≈ 1,30 ≠ 2.</span>
             </div>
           </div>
         </div>
