@@ -11,6 +11,7 @@ import {
   Eye,
   EyeOff,
   FlaskConical,
+  Lock,
   LogOut,
   Plus,
   Trash2,
@@ -28,7 +29,7 @@ import {
   testConnection,
 } from './lib/firebase';
 import { parseMarkdownToSyllabus } from './lib/markdownParser';
-import type { AppView, Syllabus, SyllabusProgress, ThemeColor } from './types';
+import type { AppView, Syllabus, SyllabusProgress, ThemeColor, UserRole } from './types';
 import { EMPTY_PROGRESS } from './types';
 import BlockDetailView from './components/BlockDetailView';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -36,9 +37,11 @@ import MathLab, { type LabTab } from './components/MathLab';
 import PracticeArena from './components/PracticeArena';
 import SessionPlanner from './components/SessionPlanner';
 import SyllabusModal from './components/SyllabusModal';
+import TeacherAuthModal from './components/TeacherAuthModal';
 
 const LOCAL_SYLLABI_KEY = 'aula-viva-custom-syllabi-v1';
 const LOCAL_PROGRESS_KEY = 'aula-viva-progress-v1';
+const LOCAL_ROLE_KEY = 'aula-viva-role-v1';
 
 const ACCENT_MAP: Record<ThemeColor, { bar: string; text: string; bg: string }> = {
   cobalt: { bar: 'bg-blue-700', text: 'text-blue-700', bg: 'bg-blue-50' },
@@ -73,11 +76,24 @@ function loadLocalProgress(): Record<string, SyllabusProgress> {
   }
 }
 
+function loadLocalRole(): UserRole {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_ROLE_KEY);
+    return raw === 'teacher' ? 'teacher' : 'student';
+  } catch {
+    return 'student';
+  }
+}
+
 function MainApp() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
+
+  const [role, setRole] = useState<UserRole>(() => loadLocalRole());
+  const [showTeacherAuth, setShowTeacherAuth] = useState(false);
+  const isTeacher = role === 'teacher';
 
   const [customSyllabi, setCustomSyllabi] = useState<Syllabus[]>(() => loadLocalSyllabi());
   const [progressMap, setProgressMap] = useState<Record<string, SyllabusProgress>>(() =>
@@ -108,6 +124,47 @@ function MainApp() {
     () => progressMap[activeSyllabus.id] || EMPTY_PROGRESS(activeSyllabus.id),
     [progressMap, activeSyllabus.id]
   );
+
+  // Persist role in localStorage
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LOCAL_ROLE_KEY, role);
+    } catch {
+      // ignore storage errors
+    }
+  }, [role]);
+
+  // Support ?modo=profesor shortcut URL
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('modo') === 'profesor' && role !== 'teacher') {
+        setShowTeacherAuth(true);
+      }
+    } catch {
+      // ignore URL errors
+    }
+  }, []);
+
+  // Always scroll to top when switching views or opening a block
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeView, selectedBlockId]);
+
+  const enterTeacherMode = () => {
+    setRole('teacher');
+    setShowTeacherAuth(false);
+  };
+
+  const exitToStudentMode = () => {
+    setRole('student');
+    setShowModal(false);
+    setEditingSyllabus(null);
+    if (activeView === 'sesion') {
+      setActiveView('temarios');
+    }
+    setSelectedBlockId(null);
+  };
 
   // Startup connectivity check + Auth state listener
   useEffect(() => {
@@ -273,12 +330,18 @@ function MainApp() {
   const selectedBlock =
     selectedBlockIndex >= 0 ? activeSyllabus.blocks[selectedBlockIndex] : null;
 
-  const navItems: { id: AppView; label: string }[] = [
-    { id: 'temarios', label: 'Temarios' },
-    { id: 'laboratorio', label: 'Laboratorio' },
-    { id: 'practica', label: 'Práctica' },
-    { id: 'sesion', label: 'Sesión' },
-  ];
+  const navItems: { id: AppView; label: string }[] = isTeacher
+    ? [
+        { id: 'temarios', label: 'Temarios' },
+        { id: 'laboratorio', label: 'Laboratorio' },
+        { id: 'practica', label: 'Práctica' },
+        { id: 'sesion', label: 'Sesión' },
+      ]
+    : [
+        { id: 'temarios', label: 'Temarios' },
+        { id: 'laboratorio', label: 'Laboratorio' },
+        { id: 'practica', label: 'Práctica' },
+      ];
 
   const activeAccent = ACCENT_MAP[activeSyllabus.themeColor] || ACCENT_MAP.cobalt;
   const completionPct = activeSyllabus.blocks.length
@@ -291,7 +354,7 @@ function MainApp() {
     <div className="min-h-screen bg-[#F7F8FA] text-[#0F172A] flex flex-col">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 h-16 flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Single text element wordmark */}
           <button
             type="button"
@@ -305,7 +368,7 @@ function MainApp() {
           </button>
 
           {/* Zone 2: 4 concise single-line nav links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium text-slate-600">
             {navItems.map((item) => (
               <button
                 key={item.id}
@@ -325,19 +388,40 @@ function MainApp() {
             ))}
           </nav>
 
-          {/* Zone 3: 1 primary action */}
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setEditingSyllabus(null);
-                setShowModal(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Añadir temario</span>
-            </button>
+          {/* Zone 3: role indicator + primary teacher action */}
+          <div className="flex items-center gap-2 shrink-0">
+            {isTeacher ? (
+              <>
+                <span className="hidden lg:inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 whitespace-nowrap">
+                  Modo profesor
+                </span>
+                <button
+                  type="button"
+                  onClick={exitToStudentMode}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  title="Volver a la vista del alumno"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Vista alumno</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingSyllabus(null);
+                    setShowModal(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 lg:px-3.5 py-2 text-xs sm:text-sm font-medium text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span className="hidden sm:inline lg:inline">Añadir temario</span>
+                  <span className="sm:hidden">Añadir</span>
+                </button>
+              </>
+            ) : (
+              <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 whitespace-nowrap">
+                Vista alumno
+              </span>
+            )}
           </div>
         </div>
 
@@ -370,6 +454,7 @@ function MainApp() {
             block={selectedBlock}
             totalBlocks={activeSyllabus.blocks.length}
             isCompleted={activeProgress.completedBlocks.includes(selectedBlock.id)}
+            isTeacher={isTeacher}
             onToggleComplete={() => toggleBlockComplete(selectedBlock.id)}
             onBack={() => setSelectedBlockId(null)}
             onPrevBlock={
@@ -417,37 +502,39 @@ function MainApp() {
                 })}
               </div>
 
-              <div className="flex items-center gap-3 text-xs">
-                {user ? (
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
-                      <Cloud className="h-3.5 w-3.5" />
-                      {syncing ? 'Sincronizando...' : `Guardado en nube`}
-                    </span>
+              {isTeacher && (
+                <div className="flex items-center gap-3 text-xs">
+                  {user ? (
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
+                        <Cloud className="h-3.5 w-3.5" />
+                        {syncing ? 'Sincronizando...' : `Guardado en nube`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void signOutUser()}
+                        className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                        title="Cerrar sesión"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        <span>Salir</span>
+                      </button>
+                    </div>
+                  ) : (
                     <button
                       type="button"
-                      onClick={() => void signOutUser()}
-                      className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-800 cursor-pointer"
-                      title="Cerrar sesión"
+                      onClick={() => void handleGoogleSignIn()}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                     >
-                      <LogOut className="h-3.5 w-3.5" />
-                      <span>Salir</span>
+                      <CloudOff className="h-3.5 w-3.5 text-slate-400" />
+                      <span>Sincronizar con Google</span>
                     </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void handleGoogleSignIn()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                  >
-                    <CloudOff className="h-3.5 w-3.5 text-slate-400" />
-                    <span>Sincronizar con Google</span>
-                  </button>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
             </div>
 
-            {syncError && (
+            {isTeacher && syncError && (
               <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
                 {syncError}
               </div>
@@ -463,6 +550,10 @@ function MainApp() {
                     <span>{activeSyllabus.level}</span>
                     <span aria-hidden="true">·</span>
                     <span>{activeSyllabus.blocks.length} bloques</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-medium text-slate-700">
+                      Por {activeSyllabus.author || 'Manuel Alcalá'}
+                    </span>
                   </div>
                   <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl leading-[1.08]">
                     {activeSyllabus.title}
@@ -470,7 +561,7 @@ function MainApp() {
                   <p className="text-base text-slate-600 max-w-xl leading-relaxed">
                     {activeSyllabus.subtitle}
                   </p>
-                  {activeSyllabus.sessionMeta && (
+                    {isTeacher && activeSyllabus.sessionMeta && (
                     <p className="text-xs text-slate-500">{activeSyllabus.sessionMeta}</p>
                   )}
                 </div>
@@ -513,7 +604,7 @@ function MainApp() {
                         <FlaskConical className="h-4 w-4 text-blue-700" />
                         <span>Abrir triángulo mágico</span>
                       </button>
-                    ) : (
+                    ) : isTeacher ? (
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -535,7 +626,7 @@ function MainApp() {
                           <span>Eliminar</span>
                         </button>
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -579,13 +670,18 @@ function MainApp() {
               </div>
             </section>
 
-            {/* Quick 5-min Diagnostic */}
-            {activeSyllabus.diagnostic && activeSyllabus.diagnostic.length > 0 && (
+            {/* Quick 5-min Diagnostic (Teacher only) */}
+            {isTeacher && activeSyllabus.diagnostic && activeSyllabus.diagnostic.length > 0 && (
               <section className="space-y-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="text-2xl font-bold text-slate-900">
-                    Diagnóstico de 5 minutos antes de empezar
-                  </h2>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-2xl font-bold text-slate-900">
+                      Diagnóstico de 5 minutos antes de empezar
+                    </h2>
+                    <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                      Solo profesor
+                    </span>
+                  </div>
                   <p className="text-xs text-slate-500">
                     Pregunta primero en papel. Revela la respuesta solo para comprobar.
                   </p>
@@ -691,28 +787,30 @@ function MainApp() {
               </div>
             </section>
 
-            {/* Add Future Syllabus CTA Banner */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-1.5 max-w-xl">
-                <h2 className="text-xl font-bold text-slate-900">
-                  ¿Tienes otro temario para la próxima clase?
-                </h2>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Importa cualquier archivo Markdown o pega tus apuntes. Aula Viva los organiza automáticamente en bloques, tarjetas de memoria, reto rápido y plan de sesión.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingSyllabus(null);
-                  setShowModal(true);
-                }}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Importar o crear temario</span>
-              </button>
-            </section>
+            {/* Add Future Syllabus CTA Banner (Teacher only) */}
+            {isTeacher && (
+              <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="space-y-1.5 max-w-xl">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    ¿Tienes otro temario para la próxima clase?
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Importa cualquier archivo Markdown o pega tus apuntes. Aula Viva los organiza automáticamente en bloques, tarjetas de memoria, reto rápido y plan de sesión.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingSyllabus(null);
+                    setShowModal(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Importar o crear temario</span>
+                </button>
+              </section>
+            )}
           </div>
         )}
 
@@ -734,7 +832,7 @@ function MainApp() {
           />
         )}
 
-        {activeView === 'sesion' && (
+        {isTeacher && activeView === 'sesion' && (
           <SessionPlanner
             syllabus={activeSyllabus}
             progress={activeProgress}
@@ -769,18 +867,41 @@ function MainApp() {
       {/* Quiet Footer */}
       <footer className="border-t border-slate-200 bg-white mt-12 no-print">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <span>Aula Viva · Guías y temarios interactivos</span>
-          <div className="flex items-center gap-4">
+          <span>
+            Aula Viva · Contenido generado por{' '}
+            <strong className="font-semibold text-slate-700">Manuel Alcalá</strong>
+          </span>
+          <div className="flex flex-wrap items-center gap-4">
             <span className="math-expr">
               {allSyllabi.length} {allSyllabi.length === 1 ? 'temario' : 'temarios'} en biblioteca
             </span>
             <span aria-hidden="true">·</span>
-            <span>Progreso guardado {user ? 'en la nube' : 'localmente'}</span>
+            <span>Progreso guardado {user && isTeacher ? 'en la nube' : 'localmente'}</span>
+            <span aria-hidden="true">·</span>
+            {isTeacher ? (
+              <button
+                type="button"
+                onClick={exitToStudentMode}
+                className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>Salir a vista alumno</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowTeacherAuth(true)}
+                className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+              >
+                <Lock className="h-3 w-3" />
+                <span>Acceso profesor</span>
+              </button>
+            )}
           </div>
         </div>
       </footer>
 
-      {showModal && (
+      {showModal && isTeacher && (
         <SyllabusModal
           editingSyllabus={editingSyllabus}
           onClose={() => {
@@ -788,6 +909,15 @@ function MainApp() {
             setEditingSyllabus(null);
           }}
           onSave={handleSaveSyllabus}
+        />
+      )}
+
+      {showTeacherAuth && (
+        <TeacherAuthModal
+          user={user}
+          onClose={() => setShowTeacherAuth(false)}
+          onUnlock={enterTeacherMode}
+          onGoogleSignIn={handleGoogleSignIn}
         />
       )}
     </div>

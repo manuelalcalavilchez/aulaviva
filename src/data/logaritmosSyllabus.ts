@@ -6,6 +6,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
   subtitle: 'Guía didáctica interactiva · Páginas 36–44',
   subject: 'Matemáticas',
   level: '4º ESO / 1º Bach',
+  author: 'Manuel Alcalá',
   themeColor: 'cobalt',
   isBuiltIn: true,
   sourceFileName: 'guia-logaritmos-radicales.md',
@@ -135,12 +136,14 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
             {
               label: 'Análisis',
               expression: '0,027 = 27/1000 = (3/10)³',
-              note: 'No es potencia exacta de 6 (ni de 3): posible errata o trampa del libro.',
+              note: 'No es potencia exacta de 6.',
+              teacherNote: 'No es potencia exacta de 6 (ni de 3): posible errata o trampa del libro.',
             },
             {
               label: 'Solución honesta',
               expression: 'log₆ 0,027 = log 0,027 / log 6 ≈ -2,01',
-              note: 'Buen ejemplo de por qué necesitamos la calculadora y el cambio de base.',
+              note: 'Ejemplo de por qué necesitamos el cambio de base.',
+              teacherNote: 'Buen ejemplo para explicar por qué necesitamos la calculadora y el cambio de base.',
             },
           ],
         },
@@ -210,7 +213,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
             {
               label: 'b)',
               expression: 'log₃ 1 + log 2 - log 10 = 0 + log(2/10) = log 0,2 ≈ -0,699',
-              note: 'Si en la foto fuera log₃ 2, sería log₃ 2 - 1 (no exacto).',
+              teacherNote: 'Si en la foto del libro fuera log₃ 2, sería log₃ 2 - 1 (no exacto).',
             },
             { label: 'c)', expression: 'log₁₂ 18 + log₁₂ 4 + log₁₂ 2 = log₁₂(18·4·2) = log₁₂ 144 = 2' },
             { label: 'd)', expression: 'log 2 + log 25 - log 5 = log(2·25/5) = log 10 = 1' },
@@ -273,13 +276,16 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         { title: 'a < 0, n par', formula: 'Sin raíz real', meaning: 'Ej: ⁴√-81 no existe en ℝ.' },
       ],
       tips: [
-        'Matiz de examen: cuando se escribe √9 como operación suele tomarse la raíz positiva (3). El ± aparece al resolver x² = 9. Sigue el criterio que marque su profesor/libro.',
+        'Matiz de examen: cuando se escribe √9 como operación suele tomarse la raíz positiva (3). El ± aparece al resolver x² = 9.',
+      ],
+      teacherTips: [
+        'Aclara con el alumno qué criterio sigue su profesor/libro para √9 (solo positiva o ±).',
       ],
       examples: [
         { expression: '³√125', result: '5', note: 'a > 0, n impar' },
         { expression: '⁴√256', result: '±4', note: 'a > 0, n par' },
         { expression: '³√-5', result: '≈ -1,71', note: 'a < 0, n impar' },
-        { expression: '³√204', result: '≈ 5,89', note: 'Índice impar (nota: revisar foto del libro)' },
+        { expression: '³√204', result: '≈ 5,89', note: 'Índice impar', teacherNote: 'Revisar foto del libro.' },
         { expression: '⁴√-81', result: 'No existe', note: 'a < 0, n par' },
         { expression: '⁶√10', result: '±1,47', note: '2 raíces reales opuestas' },
       ],
@@ -390,7 +396,8 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
           id: 'ex-30',
           code: 'Actividad 30',
           prompt: '¿Son equivalentes estos pares?',
-          answer: 'a) Sí · b) No · c) No (revisar foto)',
+          answer: 'a) Sí · b) No · c) No',
+          teacherNote: 'Revisar foto del libro en el apartado c).',
           steps: [
             { label: 'a)', expression: '⁴√3⁶ y √3³ → 6/4 = 3/2 → Sí' },
             { label: 'b)', expression: '⁶√2¹⁰ y √2 → 10/6 = 5/3 ≠ 1/2 → No' },
@@ -507,6 +514,9 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         { title: 'Paso 3', formula: 'Cociente fuera · Resto dentro', meaning: 'Reescribe agrupando lo que salió y lo que quedó.' },
       ],
       tips: [
+        'Recuerda el lema: «cociente sale, resto se queda».',
+      ],
+      teacherTips: [
         'Haz que recite el lema: «cociente sale, resto se queda».',
         'Los ejercicios 37 y 39 son mecánicos: que haga 2 en voz alta y el resto de tarea.',
       ],
@@ -664,14 +674,15 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           expression: '√(³√128) - √18/³√54 + √8·³√4',
           result: '5 · ⁶√2',
-          note: 'Ejercicio modelo de examen del libro. ¡Rehacedlo despacio juntos!',
+          note: 'Ejercicio modelo de examen.',
+          teacherNote: 'Ejercicio modelo de examen del libro. ¡Rehacedlo despacio juntos!',
         },
       ],
       exercises: [
         {
           id: 'ex-45a',
           code: 'Actividad 45 a)',
-          tag: 'Rodeado en rojo',
+          teacherTag: 'Rodeado en rojo',
           isHighlighted: true,
           prompt: '√18 - ³√16 + (³√108 · √72) / √2',
           answer: '3√2 - 2·³√2 + 18·³√4',
@@ -685,7 +696,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-47g',
           code: 'Actividad 47 g)',
-          tag: 'Rodeado en rojo',
+          teacherTag: 'Rodeado en rojo',
           isHighlighted: true,
           prompt: '³√2 · (³√48 / ⁶√12 + ⁶√3 / 3)',
           answer: '(7/3) · ⁶√12',
@@ -699,7 +710,7 @@ export const LOGARITMOS_SYLLABUS: Syllabus = {
         {
           id: 'ex-48',
           code: 'Actividad 48',
-          tag: 'Cierre guiado',
+          teacherTag: 'Cierre guiado',
           prompt: '-2√2 + √2·³√32·6·⁶√2 - (³√4·⁶√8 + (³√16 - ⁶√2)/(³√4·⁶√8))',
           answer: 'Trabájalo por partes y verifica el valor numérico con calculadora al final.',
           steps: [

@@ -190,7 +190,7 @@ export default function MathLab({ initialTab = 'triangle' }: MathLabProps) {
             Entiende las reglas jugando con ellas
           </h1>
           <p className="mt-2 text-base text-slate-600">
-            Mueve los controles en directo durante la clase para ver cada concepto antes de escribir en papel.
+            Mueve los controles en directo para entender cada concepto antes de escribir en papel.
           </p>
         </div>
 

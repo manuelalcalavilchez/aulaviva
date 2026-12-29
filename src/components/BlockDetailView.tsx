@@ -18,6 +18,7 @@ interface BlockDetailViewProps {
   block: SyllabusBlock;
   totalBlocks: number;
   isCompleted: boolean;
+  isTeacher?: boolean;
   onToggleComplete: () => void;
   onBack: () => void;
   onPrevBlock?: () => void;
@@ -29,6 +30,7 @@ export default function BlockDetailView({
   block,
   totalBlocks,
   isCompleted,
+  isTeacher = false,
   onToggleComplete,
   onBack,
   onPrevBlock,
@@ -154,19 +156,24 @@ export default function BlockDetailView({
               <h2 className="text-xl font-semibold text-slate-900">Ejemplos para calentar</h2>
               <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
                 {block.examples.map((ex, idx) => (
-                  <div
-                    key={idx}
-                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
-                  >
-                    <span className="math-expr text-sm font-medium text-slate-900">
-                      {ex.expression}
-                    </span>
-                    <div className="flex items-center gap-3">
-                      {ex.note && <span className="text-xs text-slate-500">{ex.note}</span>}
-                      <span className="math-expr text-sm font-semibold text-blue-700">
-                        = {ex.result}
+                  <div key={idx} className="px-5 py-3.5 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="math-expr text-sm font-medium text-slate-900">
+                        {ex.expression}
                       </span>
+                      <div className="flex items-center gap-3">
+                        {ex.note && <span className="text-xs text-slate-500">{ex.note}</span>}
+                        <span className="math-expr text-sm font-semibold text-blue-700">
+                          = {ex.result}
+                        </span>
+                      </div>
                     </div>
+                    {isTeacher && ex.teacherNote && (
+                      <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-xs text-amber-900">
+                        <span className="font-semibold">Solo profesor: </span>
+                        {ex.teacherNote}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -175,7 +182,7 @@ export default function BlockDetailView({
 
           {block.tips.length > 0 && (
             <section className={`${block.examples.length > 0 ? 'lg:col-span-5' : 'lg:col-span-12'} space-y-3`}>
-              <h2 className="text-xl font-semibold text-slate-900">Trucos de clase</h2>
+              <h2 className="text-xl font-semibold text-slate-900">Trucos rápidos</h2>
               <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
                 {block.tips.map((tip, idx) => (
                   <p key={idx} className="text-sm leading-relaxed text-slate-700 flex gap-2.5">
@@ -189,6 +196,23 @@ export default function BlockDetailView({
             </section>
           )}
         </div>
+      )}
+
+      {/* Teacher-only private notes for this block */}
+      {isTeacher && block.teacherTips && block.teacherTips.length > 0 && (
+        <section className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+              Solo profesor
+            </span>
+            <h2 className="text-sm font-semibold text-amber-950">Notas para encarrilar este bloque</h2>
+          </div>
+          <ul className="space-y-1.5 text-sm text-amber-950/90 list-disc pl-5">
+            {block.teacherTips.map((tip, idx) => (
+              <li key={idx}>{tip}</li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {/* Interactive Step-by-Step Exercises */}
@@ -211,23 +235,41 @@ export default function BlockDetailView({
                 <div
                   key={ex.id}
                   className={`rounded-2xl border bg-white p-5 sm:p-6 space-y-4 ${
-                    ex.isHighlighted ? 'border-red-200 bg-red-50/20' : 'border-slate-200'
+                    isTeacher && ex.isHighlighted ? 'border-red-200 bg-red-50/20' : 'border-slate-200'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                         <span className="font-semibold text-slate-800">{ex.code}</span>
                         {ex.tag && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className={ex.isHighlighted ? 'text-red-700 font-medium' : 'text-amber-700 font-medium'}>
-                              {ex.tag}
+                            <span className="text-amber-700 font-medium">{ex.tag}</span>
+                          </>
+                        )}
+                        {isTeacher && ex.teacherTag && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span
+                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                ex.isHighlighted
+                                  ? 'bg-red-100 text-red-800'
+                                  : 'bg-amber-100 text-amber-900'
+                              }`}
+                            >
+                              Solo profesor: {ex.teacherTag}
                             </span>
                           </>
                         )}
                       </div>
                       <p className="math-expr text-base font-medium text-slate-900">{ex.prompt}</p>
+                      {isTeacher && ex.teacherNote && (
+                        <p className="text-xs text-amber-900 bg-amber-50/80 border border-amber-200 rounded-lg px-2.5 py-1 inline-block mt-1">
+                          <span className="font-semibold">Solo profesor: </span>
+                          {ex.teacherNote}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -260,12 +302,20 @@ export default function BlockDetailView({
                   {ex.steps && stepCount > 0 && (
                     <div className="rounded-xl bg-slate-50 border border-slate-200 divide-y divide-slate-200/70">
                       {ex.steps.slice(0, stepCount).map((step, sIdx) => (
-                        <div key={sIdx} className="px-4 py-2.5 flex flex-wrap items-baseline justify-between gap-2 text-sm animate-soft-pop">
-                          <div className="flex flex-wrap items-baseline gap-2">
-                            <span className="font-semibold text-slate-700">{step.label}</span>
-                            <span className="math-expr text-slate-900">{step.expression}</span>
+                        <div key={sIdx} className="px-4 py-2.5 space-y-1.5 text-sm animate-soft-pop">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <div className="flex flex-wrap items-baseline gap-2">
+                              <span className="font-semibold text-slate-700">{step.label}</span>
+                              <span className="math-expr text-slate-900">{step.expression}</span>
+                            </div>
+                            {step.note && <span className="text-xs text-slate-500">{step.note}</span>}
                           </div>
-                          {step.note && <span className="text-xs text-slate-500">{step.note}</span>}
+                          {isTeacher && step.teacherNote && (
+                            <div className="text-xs text-amber-900 bg-amber-50/80 border border-amber-200 rounded-md px-2.5 py-1">
+                              <span className="font-semibold">Solo profesor: </span>
+                              {step.teacherNote}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>

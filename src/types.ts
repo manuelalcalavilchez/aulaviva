@@ -1,11 +1,14 @@
 export type ThemeColor = 'cobalt' | 'emerald' | 'amber' | 'sky' | 'slate';
 
+export type UserRole = 'student' | 'teacher';
+
 export type AppView = 'temarios' | 'laboratorio' | 'practica' | 'sesion';
 
 export interface ExerciseStep {
   label: string;
   expression: string;
   note?: string;
+  teacherNote?: string;
 }
 
 export interface ExerciseItem {
@@ -16,6 +19,8 @@ export interface ExerciseItem {
   steps?: ExerciseStep[];
   isHighlighted?: boolean;
   tag?: string;
+  teacherTag?: string;
+  teacherNote?: string;
 }
 
 export interface MistakeItem {
@@ -68,7 +73,8 @@ export interface SyllabusBlock {
   analogy: string;
   rules: ConceptRule[];
   tips: string[];
-  examples: { expression: string; result: string; note?: string }[];
+  teacherTips?: string[];
+  examples: { expression: string; result: string; note?: string; teacherNote?: string }[];
   exercises: ExerciseItem[];
   challenge?: { title: string; prompt: string; solution: string };
   mistakes: MistakeItem[];
@@ -90,6 +96,7 @@ export interface Syllabus {
   subtitle: string;
   subject: string;
   level: string;
+  author?: string;
   themeColor: ThemeColor;
   isBuiltIn: boolean;
   ownerId?: string;

@@ -11,6 +11,12 @@ RUN if [ -f package-lock.json ]; then \
       npm install --no-audit --no-fund; \
     fi
 
+# Optional build-time variables for teacher mode
+ARG VITE_TEACHER_PIN=""
+ARG VITE_TEACHER_EMAIL=""
+ENV VITE_TEACHER_PIN=$VITE_TEACHER_PIN
+ENV VITE_TEACHER_EMAIL=$VITE_TEACHER_EMAIL
+
 # Copy application source and build
 COPY . .
 RUN npm run build
