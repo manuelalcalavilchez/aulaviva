@@ -1,0 +1,208 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 128));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSyllabus(data, syllabusId) {
+      return data.keys().hasAll([
+        'id',
+        'ownerId',
+        'title',
+        'subtitle',
+        'subject',
+        'level',
+        'themeColor',
+        'rawMarkdown',
+        'sourceFileName',
+        'blocksCount',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'title',
+        'subtitle',
+        'subject',
+        'level',
+        'themeColor',
+        'rawMarkdown',
+        'sourceFileName',
+        'blocksCount',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string && data.id == syllabusId && isValidId(data.id)
+      && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+      && data.subtitle is string && data.subtitle.size() <= 240
+      && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60
+      && data.level is string && data.level.size() <= 60
+      && data.themeColor in ['cobalt', 'emerald', 'amber', 'sky', 'slate']
+      && data.rawMarkdown is string && data.rawMarkdown.size() >= 1 && data.rawMarkdown.size() <= 45000
+      && data.sourceFileName is string && data.sourceFileName.size() <= 160
+      && data.blocksCount is number && data.blocksCount >= 0 && data.blocksCount <= 100
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidProgress(data, userId, syllabusId) {
+      return data.keys().hasAll([
+        'userId',
+        'syllabusId',
+        'completedBlocks',
+        'checkedPlanSteps',
+        'checkedHomework',
+        'checkedTips',
+        'quizBestScore',
+        'quizAttempts',
+        'streakBest',
+        'xp',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'userId',
+        'syllabusId',
+        'completedBlocks',
+        'checkedPlanSteps',
+        'checkedHomework',
+        'checkedTips',
+        'quizBestScore',
+        'quizAttempts',
+        'streakBest',
+        'xp',
+        'updatedAt'
+      ])
+      && data.userId is string && data.userId == userId && data.userId == request.auth.uid && isValidId(data.userId)
+      && data.syllabusId is string && data.syllabusId == syllabusId && isValidId(data.syllabusId)
+      && isValidStringList(data.completedBlocks, 100)
+      && isValidStringList(data.checkedPlanSteps, 100)
+      && isValidStringList(data.checkedHomework, 100)
+      && isValidStringList(data.checkedTips, 100)
+      && data.quizBestScore is number && data.quizBestScore >= 0 && data.quizBestScore <= 10000
+      && data.quizAttempts is number && data.quizAttempts >= 0 && data.quizAttempts <= 100000
+      && data.streakBest is number && data.streakBest >= 0 && data.streakBest <= 10000
+      && data.xp is number && data.xp >= 0 && data.xp <= 1000000
+      && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: Custom Syllabi (Strictly Owner-Isolated) ---
+    match /syllabi/{syllabusId} {
+      allow get: if isSignedIn()
+        && isValidId(syllabusId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(syllabusId)
+        && isValidSyllabus(incoming(), syllabusId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(syllabusId)
+        && isValidSyllabus(incoming(), syllabusId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'subtitle',
+          'subject',
+          'level',
+          'themeColor',
+          'rawMarkdown',
+          'sourceFileName',
+          'blocksCount',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified()
+        && isValidId(syllabusId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // --- Collection: User Study Progress (Strictly Path-Owned) ---
+    match /users/{userId}/progress/{syllabusId} {
+      allow get: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(syllabusId);
+
+      allow list: if isOwner(userId)
+        && isValidId(userId)
+        && resource.data.userId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(syllabusId)
+        && isValidProgress(incoming(), userId, syllabusId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(syllabusId)
+        && isValidProgress(incoming(), userId, syllabusId)
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().syllabusId == existing().syllabusId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'completedBlocks',
+          'checkedPlanSteps',
+          'checkedHomework',
+          'checkedTips',
+          'quizBestScore',
+          'quizAttempts',
+          'streakBest',
+          'xp',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(syllabusId);
+    }
+  }
+}

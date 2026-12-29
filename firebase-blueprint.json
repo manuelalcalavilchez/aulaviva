@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "Syllabus": {
+      "title": "Syllabus",
+      "description": "Temario personalizado o importado por el usuario en formato Markdown estructurado.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único del temario.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID del propietario en Firebase Auth.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Título del temario.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Subtítulo o detalles de la clase.",
+          "maxLength": 240
+        },
+        "subject": {
+          "type": "string",
+          "description": "Asignatura o categoría.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "level": {
+          "type": "string",
+          "description": "Nivel educativo o curso.",
+          "maxLength": 60
+        },
+        "themeColor": {
+          "type": "string",
+          "description": "Color de acento visual del temario.",
+          "enum": ["cobalt", "emerald", "amber", "sky", "slate"]
+        },
+        "rawMarkdown": {
+          "type": "string",
+          "description": "Contenido fuente en Markdown del temario.",
+          "minLength": 1,
+          "maxLength": 45000
+        },
+        "sourceFileName": {
+          "type": "string",
+          "description": "Nombre del archivo importado si aplica.",
+          "maxLength": 160
+        },
+        "blocksCount": {
+          "type": "number",
+          "description": "Número de bloques didácticos detectados."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor al crear el temario."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor en la última edición."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "subtitle",
+        "subject",
+        "level",
+        "themeColor",
+        "rawMarkdown",
+        "sourceFileName",
+        "blocksCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyllabusProgress": {
+      "title": "SyllabusProgress",
+      "description": "Progreso de estudio, lista de sesión, tarea y puntuación de práctica de un usuario por temario.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID del propietario en Firebase Auth.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "syllabusId": {
+          "type": "string",
+          "description": "Identificador del temario al que pertenece el progreso.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completedBlocks": {
+          "type": "array",
+          "description": "IDs de bloques completados (máx. 100)."
+        },
+        "checkedPlanSteps": {
+          "type": "array",
+          "description": "IDs de pasos del plan de sesión marcados (máx. 100)."
+        },
+        "checkedHomework": {
+          "type": "array",
+          "description": "IDs de tareas marcadas (máx. 100)."
+        },
+        "checkedTips": {
+          "type": "array",
+          "description": "IDs de consejos didácticos marcados (máx. 100)."
+        },
+        "quizBestScore": {
+          "type": "number",
+          "description": "Mejor puntuación alcanzada en el reto."
+        },
+        "quizAttempts": {
+          "type": "number",
+          "description": "Total de intentos completados."
+        },
+        "streakBest": {
+          "type": "number",
+          "description": "Mayor racha de aciertos seguidos."
+        },
+        "xp": {
+          "type": "number",
+          "description": "Puntos de práctica acumulados."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor de última actualización."
+        }
+      },
+      "required": [
+        "userId",
+        "syllabusId",
+        "completedBlocks",
+        "checkedPlanSteps",
+        "checkedHomework",
+        "checkedTips",
+        "quizBestScore",
+        "quizAttempts",
+        "streakBest",
+        "xp",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/syllabi/{syllabusId}": {
+      "schema": { "$ref": "#/entities/Syllabus" },
+      "description": "Temarios creados o importados por cada usuario, estrictamente aislados por ownerId."
+    },
+    "/users/{userId}/progress/{syllabusId}": {
+      "schema": { "$ref": "#/entities/SyllabusProgress" },
+      "description": "Progreso privado de estudio y sesión por usuario y temario."
+    }
+  }
+}
